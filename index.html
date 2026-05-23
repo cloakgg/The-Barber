@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Barber Company | TBC — Premium Grooming Lahore</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Barlow:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        heading: ['"Instrument Serif"', 'serif'],
+                        body: ['Barlow', 'sans-serif'],
+                    },
+                    borderRadius: {
+                        DEFAULT: '9999px',
+                    },
+                },
+            },
+        };
+    </script>
+    <style>
+        html { scroll-behavior: smooth; }
+        body { background: #000; margin: 0; overflow-x: hidden; }
+
+        .liquid-glass {
+            background: rgba(255,255,255,0.01);
+            background-blend-mode: luminosity;
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            border: none;
+            box-shadow: inset 0 1px 1px rgba(255,255,255,0.1);
+            position: relative;
+            overflow: hidden;
+        }
+        .liquid-glass::before {
+            content: "";
+            position: absolute; inset: 0;
+            border-radius: inherit;
+            padding: 1.4px;
+            background: linear-gradient(180deg,
+                rgba(255,255,255,0.45) 0%,
+                rgba(255,255,255,0.15) 20%,
+                rgba(255,255,255,0) 40%,
+                rgba(255,255,255,0) 60%,
+                rgba(255,255,255,0.15) 80%,
+                rgba(255,255,255,0.45) 100%);
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            pointer-events: none;
+        }
+        .liquid-glass-strong {
+            background: rgba(255,255,255,0.01);
+            background-blend-mode: luminosity;
+            backdrop-filter: blur(50px);
+            -webkit-backdrop-filter: blur(50px);
+            border: none;
+            box-shadow: 4px 4px 4px rgba(0,0,0,0.05), inset 0 1px 1px rgba(255,255,255,0.15);
+            position: relative;
+            overflow: hidden;
+        }
+        .liquid-glass-strong::before {
+            content: "";
+            position: absolute; inset: 0;
+            border-radius: inherit;
+            padding: 1.4px;
+            background: linear-gradient(180deg,
+                rgba(255,255,255,0.5) 0%,
+                rgba(255,255,255,0.2) 20%,
+                rgba(255,255,255,0) 40%,
+                rgba(255,255,255,0) 60%,
+                rgba(255,255,255,0.2) 80%,
+                rgba(255,255,255,0.5) 100%);
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            pointer-events: none;
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(25px); filter: blur(8px); }
+            to { opacity: 1; transform: translateY(0); filter: blur(0px); }
+        }
+        @keyframes blurWord {
+            from { opacity: 0; filter: blur(10px); transform: translateY(40px); }
+            to { opacity: 1; filter: blur(0px); transform: translateY(0); }
+        }
+        @keyframes pulseWa {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(37,211,102,0.45); }
+            50% { box-shadow: 0 0 0 14px rgba(37,211,102,0); }
+        }
+        .anim-hidden { opacity: 0; }
+        .anim-fade { animation: fadeInUp 0.7s ease-out forwards; }
+        .blur-word { display: inline-block; opacity: 0; animation: blurWord 0.6s ease-out forwards; }
+
+        select {
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            background-size: 16px;
+        }
+        select option { background: #111; color: #fff; }
+        input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(1); cursor: pointer; }
+
+        .wa-pulse { animation: pulseWa 2s ease-in-out infinite; }
+
+        /* Mobile menu */
+        .mobile-menu { opacity: 0; pointer-events: none; transition: opacity 0.3s ease; }
+        .mobile-menu.open { opacity: 1; pointer-events: all; }
+        .mobile-menu a { opacity: 0; transform: translateY(20px); transition: opacity 0.3s ease, transform 0.3s ease; }
+        .mobile-menu.open a { opacity: 1; transform: translateY(0); }
+
+        /* Tooltip */
+        .wa-tooltip { transition: opacity 0.3s ease, transform 0.3s ease; }
+        .wa-tooltip.hide { opacity: 0; transform: translateX(10px) scale(0.9); pointer-events: none; }
+
+        /* Success overlay */
+        .booking-success { display: none; }
+        .booking-success.show { display: flex; }
+        .booking-form.hide { display: none; }
+    </style>
+</head>
+<body class="bg-black font-body text-white">
+
+    <!-- ═══ NAVBAR ═══ -->
+    <nav id="navbar" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 flex items-center justify-between px-6 lg:px-10 py-2.5 liquid-glass rounded-full anim-hidden" style="max-width:98vw">
+        <a href="#hero" class="flex items-center justify-center w-10 h-10 liquid-glass rounded-full text-white font-heading italic text-lg shrink-0 no-underline">t</a>
+        <div class="hidden md:flex items-center liquid-glass rounded-full px-1.5 py-1.5 ml-4 gap-0.5">
+            <a href="#hero" class="px-3 py-2 text-sm font-medium text-white/90 hover:text-white transition-colors font-body no-underline">Home</a>
+            <a href="#services" class="px-3 py-2 text-sm font-medium text-white/90 hover:text-white transition-colors font-body no-underline">Services</a>
+            <a href="#reviews" class="px-3 py-2 text-sm font-medium text-white/90 hover:text-white transition-colors font-body no-underline">Reviews</a>
+            <a href="#booking" class="px-3 py-2 text-sm font-medium text-white/90 hover:text-white transition-colors font-body no-underline">Book</a>
+            <a href="#contact" class="px-3 py-2 text-sm font-medium text-white/90 hover:text-white transition-colors font-body no-underline">Contact</a>
+            <a href="#booking" class="bg-white text-black px-4 py-2 rounded-full text-sm font-semibold whitespace-nowrap hover:bg-white/90 transition-colors ml-1 flex items-center gap-1.5 no-underline">
+                Book Now <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7"/><path d="M7 7h10v10"/></svg>
+            </a>
+        </div>
+        <button id="menuBtn" class="md:hidden w-10 h-10 flex items-center justify-center text-white/90 ml-3 bg-transparent border-none cursor-pointer">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
+        </button>
+    </nav>
+
+    <!-- Mobile Menu -->
+    <div id="mobileMenu" class="mobile-menu fixed inset-0 z-[60] bg-black/95 backdrop-blur-xl flex flex-col items-center justify-center gap-6 p-8">
+        <button id="menuClose" class="absolute top-6 right-6 text-white bg-transparent border-none cursor-pointer">
+            <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+        <a href="#hero" class="mm-link text-3xl font-heading italic text-white hover:text-white/70 transition-colors no-underline" style="transition-delay:0s">Home</a>
+        <a href="#services" class="mm-link text-3xl font-heading italic text-white hover:text-white/70 transition-colors no-underline" style="transition-delay:0.06s">Services</a>
+        <a href="#reviews" class="mm-link text-3xl font-heading italic text-white hover:text-white/70 transition-colors no-underline" style="transition-delay:0.12s">Reviews</a>
+        <a href="#booking" class="mm-link text-3xl font-heading italic text-white hover:text-white/70 transition-colors no-underline" style="transition-delay:0.18s">Book</a>
+        <a href="#contact" class="mm-link text-3xl font-heading italic text-white hover:text-white/70 transition-colors no-underline" style="transition-delay:0.24s">Contact</a>
+        <a href="#booking" class="mm-link mt-4 bg-white text-black px-8 py-3 rounded-full text-lg font-semibold flex items-center gap-2 no-underline" style="transition-delay:0.3s">
+            Book Now <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7"/><path d="M7 7h10v10"/></svg>
+        </a>
+    </div>
+
+    <!-- ═══ HERO SECTION ═══ -->
+    <section id="hero" class="relative min-h-screen flex flex-col bg-black overflow-hidden">
+        <video id="heroVideo" autoplay muted playsinline preload="auto"
+            class="absolute left-1/2 top-0 -translate-x-1/2 object-cover object-top z-0"
+            style="width:120%;height:120%;opacity:0"
+            src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260418_080021_d598092b-c4c2-4e53-8e46-94cf9064cd50.mp4"></video>
+
+        <div class="relative z-10 flex flex-col min-h-screen">
+            <div class="flex-1 flex flex-col items-center justify-center pt-28 px-4 text-center">
+
+                <!-- Badge -->
+                <div class="hero-anim liquid-glass rounded-full inline-flex items-center gap-2 mb-8 anim-hidden" style="animation-delay:0.4s">
+                    <span class="bg-white text-black px-3 py-1 text-xs font-semibold rounded-full">New</span>
+                    <span class="text-sm text-white/90 pr-3 font-body">Premium Grooming Experience Now in Lahore</span>
+                </div>
+
+                <!-- Headline -->
+                <div id="heroHeadline" class="flex flex-wrap justify-center text-5xl sm:text-6xl md:text-7xl lg:text-[5.5rem] font-heading italic text-white leading-[0.8] max-w-2xl tracking-[-4px]" style="row-gap:0.1em">
+                    <!-- Words injected by JS -->
+                </div>
+
+                <!-- Subheading -->
+                <p class="hero-anim mt-5 text-sm md:text-base text-white max-w-2xl font-body font-light leading-tight px-2 anim-hidden" style="animation-delay:0.9s">
+                    Experience the art of grooming at The Barber Company. Our master barbers blend tradition with modern technique — every cut, every shave, an extraordinary experience.
+                </p>
+
+                <!-- CTAs -->
+                <div class="hero-anim flex items-center gap-6 mt-6 anim-hidden" style="animation-delay:1.1s">
+                    <a href="#booking" class="liquid-glass-strong rounded-full px-5 py-2.5 text-sm font-medium text-white flex items-center gap-2 hover:bg-white/10 transition-colors no-underline">
+                        Book Your Appointment
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7"/><path d="M7 7h10v10"/></svg>
+                    </a>
+                    <a href="#services" class="text-sm font-medium text-white flex items-center gap-2 hover:text-white/70 transition-colors no-underline">
+                        View Services
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                    </a>
+                </div>
+
+                <!-- Stats -->
+                <div class="hero-anim flex flex-col sm:flex-row items-stretch gap-4 mt-8 anim-hidden" style="animation-delay:1.3s">
+                    <div class="liquid-glass p-5 w-[220px] rounded-[1.25rem]">
+                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="mb-3"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                        <div class="text-4xl font-heading italic text-white tracking-[-1px] leading-none">12+</div>
+                        <div class="text-xs text-white font-body font-light mt-2">Years of Excellence</div>
+                    </div>
+                    <div class="liquid-glass p-5 w-[220px] rounded-[1.25rem]">
+                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="mb-3"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                        <div class="text-4xl font-heading italic text-white tracking-[-1px] leading-none">50K+</div>
+                        <div class="text-xs text-white font-body font-light mt-2">Happy Clients Served</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Partners -->
+            <div class="hero-anim flex flex-col items-center gap-4 pb-8 anim-hidden" style="animation-delay:1.5s">
+                <div class="liquid-glass rounded-full px-3.5 py-1 text-xs font-medium text-white">Partnered with world-class grooming brands</div>
+                <div class="flex items-center gap-6 md:gap-12 overflow-x-auto px-4" style="-ms-overflow-style:none;scrollbar-width:none;">
+                    <span class="font-heading italic text-white text-lg md:text-2xl tracking-tight whitespace-nowrap">American Crew</span>
+                    <span class="text-white/20">·</span>
+                    <span class="font-heading italic text-white text-lg md:text-2xl tracking-tight whitespace-nowrap">Reuzel</span>
+                    <span class="text-white/20">·</span>
+                    <span class="font-heading italic text-white text-lg md:text-2xl tracking-tight whitespace-nowrap">Uppercut</span>
+                    <span class="text-white/20">·</span>
+                    <span class="font-heading italic text-white text-lg md:text-2xl tracking-tight whitespace-nowrap">Dapper Dan</span>
+                    <span class="text-white/20">·</span>
+                    <span class="font-heading italic text-white text-lg md:text-2xl tracking-tight whitespace-nowrap">Baxter</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══ SERVICES SECTION ═══ -->
+    <section id="services" class="relative min-h-screen bg-black overflow-hidden">
+        <video id="servicesVideo" autoplay muted playsinline preload="auto"
+            class="absolute inset-0 w-full h-full object-cover z-0"
+            style="opacity:0"
+            src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260418_094631_d30ab262-45ee-4b7d-99f3-5d5848c8ef13.mp4"></video>
+
+        <div class="relative z-10 px-6 md:px-16 lg:px-20 pt-24 pb-10 flex flex-col min-h-screen">
+            <div class="mb-auto">
+                <p class="scroll-anim text-sm font-body text-white/80 mb-6 anim-hidden" style="animation-delay:0s">// Services</p>
+                <h2 class="scroll-anim font-heading italic text-white text-5xl md:text-7xl lg:text-[6rem] leading-[0.9] tracking-[-3px] anim-hidden" style="animation-delay:0.1s">
+                    Grooming<br>evolved
+                </h2>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-16">
+                    <!-- Card 1 -->
+                    <div class="scroll-anim liquid-glass rounded-[1.25rem] p-6 min-h-[360px] flex flex-col anim-hidden" style="animation-delay:0.15s">
+                        <div class="flex items-start justify-between gap-4">
+                            <div class="w-11 h-11 liquid-glass rounded-[0.75rem] flex items-center justify-center text-white shrink-0">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M9.64 7.64c.23-.5.36-1.05.36-1.64 0-2.21-1.79-4-4-4S2 3.79 2 6s1.79 4 4 4c.59 0 1.14-.13 1.64-.36L10 12l-2.36 2.36C7.14 14.13 6.59 14 6 14c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4c0-.59-.13-1.14-.36-1.64L12 14l7 7h3v-1L9.64 7.64zM6 8c-1.1 0-2-.89-2-2s.9-2 2-2 2 .89 2 2-.9 2-2 2zm0 12c-1.1 0-2-.89-2-2s.9-2 2-2 2 .89 2 2-.9 2-2 2zm6-7.5c-.28 0-.5-.22-.5-.5s.22-.5.5-.5.5.22.5.5-.22.5-.5.5zM19 3l-6 6 2 2 7-7V3h-3z"/></svg>
+                            </div>
+                            <div class="flex flex-wrap justify-end gap-1.5 max-w-[70%]">
+                                <span class="liquid-glass rounded-full px-3 py-1 text-[11px] text-white/90 font-body whitespace-nowrap">Precision Fade</span>
+                                <span class="liquid-glass rounded-full px-3 py-1 text-[11px] text-white/90 font-body whitespace-nowrap">Texturizing</span>
+                                <span class="liquid-glass rounded-full px-3 py-1 text-[11px] text-white/90 font-body whitespace-nowrap">Scissor Work</span>
+                                <span class="liquid-glass rounded-full px-3 py-1 text-[11px] text-white/90 font-body whitespace-nowrap">Style Consult</span>
+                            </div>
+                        </div>
+                        <div class="flex-1"></div>
+                        <div class="mt-6">
+                            <h3 class="font-heading italic text-white text-3xl md:text-4xl tracking-[-1px] leading-none">Classic Cuts</h3>
+                            <p class="mt-3 text-sm text-white/90 font-body font-light leading-snug max-w-[32ch]">Our master barbers craft precision cuts tailored to your face shape and lifestyle — from timeless classics to modern fades, every detail is considered.</p>
+                        </div>
+                    </div>
+                    <!-- Card 2 -->
+                    <div class="scroll-anim liquid-glass rounded-[1.25rem] p-6 min-h-[360px] flex flex-col anim-hidden" style="animation-delay:0.25s">
+                        <div class="flex items-start justify-between gap-4">
+                            <div class="w-11 h-11 liquid-glass rounded-[0.75rem] flex items-center justify-center text-white shrink-0">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M9 11.75c-.69 0-1.25.56-1.25 1.25s.56 1.25 1.25 1.25 1.25-.56 1.25-1.25-.56-1.25-1.25-1.25zm6 0c-.69 0-1.25.56-1.25 1.25s.56 1.25 1.25 1.25 1.25-.56 1.25-1.25-.56-1.25-1.25-1.25zM12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8 0-.29.02-.58.05-.86 2.36-1.05 4.23-2.98 5.21-5.37C11.07 8.33 14.05 10 17.42 10c.78 0 1.53-.09 2.25-.26.21.71.33 1.47.33 2.26 0 4.41-3.59 8-8 8z"/></svg>
+                            </div>
+                            <div class="flex flex-wrap justify-end gap-1.5 max-w-[70%]">
+                                <span class="liquid-glass rounded-full px-3 py-1 text-[11px] text-white/90 font-body whitespace-nowrap">Hot Towel Prep</span>
+                                <span class="liquid-glass rounded-full px-3 py-1 text-[11px] text-white/90 font-body whitespace-nowrap">Straight Razor</span>
+                                <span class="liquid-glass rounded-full px-3 py-1 text-[11px] text-white/90 font-body whitespace-nowrap">Shape & Line</span>
+                                <span class="liquid-glass rounded-full px-3 py-1 text-[11px] text-white/90 font-body whitespace-nowrap">Beard Oils</span>
+                            </div>
+                        </div>
+                        <div class="flex-1"></div>
+                        <div class="mt-6">
+                            <h3 class="font-heading italic text-white text-3xl md:text-4xl tracking-[-1px] leading-none">Beard Sculpting</h3>
+                            <p class="mt-3 text-sm text-white/90 font-body font-light leading-snug max-w-[32ch]">Transform your beard with expert shaping and detailing. Hot towel prep opens pores while premium oils condition, leaving your beard refined and majestic.</p>
+                        </div>
+                    </div>
+                    <!-- Card 3 -->
+                    <div class="scroll-anim liquid-glass rounded-[1.25rem] p-6 min-h-[360px] flex flex-col anim-hidden" style="animation-delay:0.35s">
+                        <div class="flex items-start justify-between gap-4">
+                            <div class="w-11 h-11 liquid-glass rounded-[0.75rem] flex items-center justify-center text-white shrink-0">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M19 9l1.25-2.75L23 5l-2.75-1.25L19 1l-1.25 2.75L15 5l2.75 1.25zm-7.5.5L9 4 6.5 9.5 1 12l5.5 2.5L9 20l2.5-5.5L17 12l-5.5-2.5zM19 15l-1.25 2.75L15 19l2.75 1.25L19 23l1.25-2.75L23 19l-2.75-1.25z"/></svg>
+                            </div>
+                            <div class="flex flex-wrap justify-end gap-1.5 max-w-[70%]">
+                                <span class="liquid-glass rounded-full px-3 py-1 text-[11px] text-white/90 font-body whitespace-nowrap">Luxury Ritual</span>
+                                <span class="liquid-glass rounded-full px-3 py-1 text-[11px] text-white/90 font-body whitespace-nowrap">Silk Smooth</span>
+                                <span class="liquid-glass rounded-full px-3 py-1 text-[11px] text-white/90 font-body whitespace-nowrap">Skin Rejuvenate</span>
+                                <span class="liquid-glass rounded-full px-3 py-1 text-[11px] text-white/90 font-body whitespace-nowrap">Premium Lather</span>
+                            </div>
+                        </div>
+                        <div class="flex-1"></div>
+                        <div class="mt-6">
+                            <h3 class="font-heading italic text-white text-3xl md:text-4xl tracking-[-1px] leading-none">Hot Towel Shave</h3>
+                            <p class="mt-3 text-sm text-white/90 font-body font-light leading-snug max-w-[32ch]">A timeless ritual elevated to an art form. Warm towels soften the skin, premium lather protects, and our straight razor delivers an extraordinary shave.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══ REVIEWS SECTION ═══ -->
+    <section id="reviews" class="relative py-24 px-6 md:px-16 lg:px-20 bg-black">
+        <div class="max-w-6xl mx-auto">
+            <div class="text-center mb-4">
+                <p class="scroll-anim text-sm font-body text-white/80 mb-4 anim-hidden">// Reviews</p>
+                <h2 class="scroll-anim font-heading italic text-white text-5xl md:text-6xl lg:text-[4.5rem] leading-[0.9] tracking-[-3px] anim-hidden" style="animation-delay:0.1s">What our clients say</h2>
+            </div>
+            <div class="scroll-anim flex items-center justify-center gap-3 mt-6 mb-14 anim-hidden" style="animation-delay:0.2s">
+                <div class="flex gap-0.5">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="#fbbf24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="#fbbf24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="#fbbf24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="#fbbf24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="#fbbf24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                </div>
+                <span class="text-white font-heading italic text-2xl">4.9</span>
+                <span class="text-white/60 text-sm font-body">from 500+ reviews on Google</span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                <!-- Review 1 -->
+                <div class="scroll-anim liquid-glass rounded-[1.25rem] p-6 h-full flex flex-col anim-hidden" style="animation-delay:0.1s">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-10 h-10 liquid-glass rounded-full flex items-center justify-center font-heading italic text-white text-lg shrink-0">A</div>
+                        <div><div class="text-white text-sm font-medium font-body">Ahmed Khan</div><div class="text-white/40 text-xs font-body">2 weeks ago</div></div>
+                    </div>
+                    <div class="flex gap-0.5"><svg width="14" height="14" viewBox="0 0 24 24" fill="#fbbf24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><svg width="14" height="14" viewBox="0 0 24 24" fill="#fbbf24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><svg width="14" height="14" viewBox="0 0 24 24" fill="#fbbf24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><svg width="14" height="14" viewBox="0 0 24 24" fill="#fbbf24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><svg width="14" height="14" viewBox="0 0 24 24" fill="#fbbf24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></div>
+                    <p class="mt-3 text-sm text-white/80 font-body font-light leading-snug flex-1">Best barbershop in Lahore! The attention to detail is incredible. My go-to place for every haircut and beard trim.</p>
+                    <div class="mt-4 flex items-center gap-1.5 text-white/30"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg><span class="text-[11px] font-body">Google Review</span></div>
+                </div>
+                <!-- Review 2 -->
+                <div class="scroll-anim liquid-glass rounded-[1.25rem] p-6 h-full flex flex-col anim-hidden" style="animation-delay:0.18s">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-10 h-10 liquid-glass rounded-full flex items-center justify-center font-heading italic text-white text-lg shrink-0">B</div>
+                        <div><div class="text-white text-sm font-medium font-body">Bilal Raza</div><div class="text-white/40 text-xs font-body">1 month ago</div></div>
+                    </div>
+                    <div class="flex gap-0.5"><svg width="14" height="14" viewBox="0 0 24 24" fill="#fbbf24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><svg width="14" height="14" viewBox="0 0 24 24" fill="#fbbf24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><svg width="14" height="14" viewBox="0 0 24 24" fill="#fbbf24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><svg width="14" height="14" viewBox="0 0 24 24" fill="#fbbf24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><svg width="14" height="14" viewBox="0 0 24 24" fill="#fbbf24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></div>
+                    <p class="mt-3 text-sm text-white/80 font-body font-light leading-snug flex-1">The hot towel shave experience is unmatched. Pure luxury and the barbers really know their craft. Highly recommended!</p>
+                    <div class="mt-4 flex items-center gap-1.5 text-white/30"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg><span class="text-[11px] font-body">Google Review</span></div>
+                </div>
+                <!-- Review 3 -->
+                <div class="scroll-anim liquid-glass rounded-[1.25rem] p-6 h-full flex flex-col anim-hidden" style="animation-delay:0.26s">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-10 h-10 liquid-glass rounded-full flex items-center justify-center font-heading italic text-white text-lg shrink-0">H</div>
+                        <div><div class="text-white text-sm font-medium font-body">Hassan Ali</div><div class="text-white/40 text-xs font-body">3 weeks ago</div></div>
+                    </div>
+                    <div class="flex gap-0.5"><svg width="14" height="14" viewBox="0 0 24 24" fill="#fbbf24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><svg width="14" height="14" viewBox="0 0 24 24" fill="#fbbf24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><svg width="14" height="14" viewBox="0 0 24 24" fill="#fbbf24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><svg width="14" height="14" viewBox="0 0 24 24" fill="#fbbf24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><svg width="14" height="14" viewBox="0 0 24 24" fill="#fbbf24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></div>
+                    <p class="mt-3 text-sm text-white/80 font-body font-light leading-snug flex-1">Finally found a place that understands modern styles. The beard sculpting here is next level. Worth every rupee.</p>
+                    <div class="mt-4 flex items-center gap-1.5 text-white/30"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg><span class="text-[11px] font-body">Google Review</span></div>
+                </div>
+                <!-- Review 4 -->
+                <div class="scroll-anim liquid-glass rounded-[1.25rem] p-6 h-full flex flex-col anim-hidden" style="animation-delay:0.34s">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-10 h-10 liquid-glass rounded-full flex items-center justify-center font-heading italic text-white text-lg shrink-0">U</div>
+                        <div><div class="text-white text-sm font-medium font-body">Usman Sheikh</div><div class="text-white/40 text-xs font-body">1 week ago</div></div>
+                    </div>
+                    <div class="flex gap-0.5"><svg width="14" height="14" viewBox="0 0 24 24" fill="#fbbf24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><svg width="14" height="14" viewBox="0 0 24 24" fill="#fbbf24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><svg width="14" height="14" viewBox="0 0 24 24" fill="#fbbf24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><svg width="14" height="14" viewBox="0 0 24 24" fill="#fbbf24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><svg width="14" height="14" viewBox="0 0 24 24" fill="rgba(255,255,255,0.15)"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></div>
+                    <p class="mt-3 text-sm text-white/80 font-body font-light leading-snug flex-1">Great atmosphere and skilled barbers. Only reason for 4 stars is the wait time on weekends. Otherwise perfect.</p>
+                    <div class="mt-4 flex items-center gap-1.5 text-white/30"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg><span class="text-[11px] font-body">Google Review</span></div>
+                </div>
+                <!-- Review 5 -->
+                <div class="scroll-anim liquid-glass rounded-[1.25rem] p-6 h-full flex flex-col anim-hidden" style="animation-delay:0.42s">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-10 h-10 liquid-glass rounded-full flex items-center justify-center font-heading italic text-white text-lg shrink-0">A</div>
+                        <div><div class="text-white text-sm font-medium font-body">Ali Farrukh</div><div class="text-white/40 text-xs font-body">1 month ago</div></div>
+                    </div>
+                    <div class="flex gap-0.5"><svg width="14" height="14" viewBox="0 0 24 24" fill="#fbbf24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><svg width="14" height="14" viewBox="0 0 24 24" fill="#fbbf24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><svg width="14" height="14" viewBox="0 0 24 24" fill="#fbbf24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><svg width="14" height="14" viewBox="0 0 24 24" fill="#fbbf24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><svg width="14" height="14" viewBox="0 0 24 24" fill="#fbbf24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></div>
+                    <p class="mt-3 text-sm text-white/80 font-body font-light leading-snug flex-1">Been coming here for 2 years now. Consistently excellent service. The signature haircut is something else entirely.</p>
+                    <div class="mt-4 flex items-center gap-1.5 text-white/30"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg><span class="text-[11px] font-body">Google Review</span></div>
+                </div>
+                <!-- Review 6 -->
+                <div class="scroll-anim liquid-glass rounded-[1.25rem] p-6 h-full flex flex-col anim-hidden" style="animation-delay:0.5s">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-10 h-10 liquid-glass rounded-full flex items-center justify-center font-heading italic text-white text-lg shrink-0">D</div>
+                        <div><div class="text-white text-sm font-medium font-body">Daniyal Ahmad</div><div class="text-white/40 text-xs font-body">2 months ago</div></div>
+                    </div>
+                    <div class="flex gap-0.5"><svg width="14" height="14" viewBox="0 0 24 24" fill="#fbbf24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><svg width="14" height="14" viewBox="0 0 24 24" fill="#fbbf24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><svg width="14" height="14" viewBox="0 0 24 24" fill="#fbbf24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><svg width="14" height="14" viewBox="0 0 24 24" fill="#fbbf24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><svg width="14" height="14" viewBox="0 0 24 24" fill="#fbbf24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></div>
+                    <p class="mt-3 text-sm text-white/80 font-body font-light leading-snug flex-1">Premium experience from start to finish. The ambiance, the service, the result — everything is absolutely top-notch.</p>
+                    <div class="mt-4 flex items-center gap-1.5 text-white/30"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg><span class="text-[11px] font-body">Google Review</span></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══ BOOKING SECTION ═══ -->
+    <section id="booking" class="relative py-24 px-6 md:px-16 lg:px-20 bg-black">
+        <div class="max-w-5xl mx-auto">
+            <div class="text-center mb-14">
+                <p class="scroll-anim text-sm font-body text-white/80 mb-4 anim-hidden">// Book Now</p>
+                <h2 class="scroll-anim font-heading italic text-white text-5xl md:text-6xl lg:text-[4.5rem] leading-[0.9] tracking-[-3px] anim-hidden" style="animation-delay:0.1s">Reserve your<br>appointment</h2>
+                <p class="scroll-anim mt-4 text-sm text-white/60 font-body font-light max-w-lg mx-auto anim-hidden" style="animation-delay:0.2s">Fill in your details and we'll confirm your slot via WhatsApp within minutes.</p>
+            </div>
+            <div class="scroll-anim liquid-glass-strong rounded-[1.5rem] p-8 md:p-12 max-w-2xl mx-auto anim-hidden" style="animation-delay:0.3s">
+                <!-- Success State -->
+                <div id="bookingSuccess" class="booking-success flex-col items-center justify-center py-10 text-center">
+                    <div class="w-16 h-16 rounded-full bg-green-500/20 flex items-center justify-center mb-4 mx-auto">
+                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                    </div>
+                    <h3 class="font-heading italic text-white text-2xl mb-2">Booking Sent!</h3>
+                    <p class="text-sm text-white/60 font-body">Check WhatsApp for confirmation.</p>
+                </div>
+                <!-- Form -->
+                <form id="bookingForm" class="space-y-5">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                        <div>
+                            <label class="block text-xs text-white/50 font-body mb-2 ml-1">Full Name</label>
+                            <input type="text" name="name" required placeholder="Your name" class="w-full bg-white/5 border border-white/10 rounded-2xl px-4 py-3 text-sm text-white font-body placeholder:text-white/30 focus:outline-none focus:border-white/30 transition-colors">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-white/50 font-body mb-2 ml-1">Phone Number</label>
+                            <input type="tel" name="phone" required placeholder="+92 3XX XXXXXXX" class="w-full bg-white/5 border border-white/10 rounded-2xl px-4 py-3 text-sm text-white font-body placeholder:text-white/30 focus:outline-none focus:border-white/30 transition-colors">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs text-white/50 font-body mb-2 ml-1">Service</label>
+                        <select name="service" required class="w-full bg-white/5 border border-white/10 rounded-2xl px-4 py-3 text-sm text-white font-body focus:outline-none focus:border-white/30 transition-colors">
+                            <option value="" disabled selected>Select a service</option>
+                            <option value="Classic Haircut">Classic Haircut — Rs. 800</option>
+                            <option value="Precision Fade">Precision Fade — Rs. 1,000</option>
+                            <option value="Beard Sculpting">Beard Sculpting — Rs. 600</option>
+                            <option value="Hot Towel Shave">Hot Towel Shave — Rs. 1,200</option>
+                            <option value="Hair + Beard Combo">Hair + Beard Combo — Rs. 1,300</option>
+                            <option value="Kids Haircut">Kids Haircut — Rs. 500</option>
+                            <option value="Hair Treatment">Hair Treatment — Rs. 1,500</option>
+                            <option value="Facial & Cleanup">Facial & Cleanup — Rs. 1,000</option>
+                            <option value="Full Grooming Package">Full Grooming Package — Rs. 2,500</option>
+                        </select>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                        <div>
+                            <label class="block text-xs text-white/50 font-body mb-2 ml-1">Preferred Date</label>
+                            <input type="date" name="date" required class="w-full bg-white/5 border border-white/10 rounded-2xl px-4 py-3 text-sm text-white font-body focus:outline-none focus:border-white/30 transition-colors">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-white/50 font-body mb-2 ml-1">Preferred Time</label>
+                            <select name="time" required class="w-full bg-white/5 border border-white/10 rounded-2xl px-4 py-3 text-sm text-white font-body focus:outline-none focus:border-white/30 transition-colors">
+                                <option value="" disabled selected>Select time</option>
+                                <option>10:00 AM</option><option>10:30 AM</option><option>11:00 AM</option><option>11:30 AM</option>
+                                <option>12:00 PM</option><option>12:30 PM</option><option>1:00 PM</option><option>1:30 PM</option>
+                                <option>2:00 PM</option><option>2:30 PM</option><option>3:00 PM</option><option>3:30 PM</option>
+                                <option>4:00 PM</option><option>4:30 PM</option><option>5:00 PM</option><option>5:30 PM</option>
+                                <option>6:00 PM</option><option>6:30 PM</option><option>7:00 PM</option><option>7:30 PM</option>
+                                <option>8:00 PM</option><option>8:30 PM</option><option>9:00 PM</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs text-white/50 font-body mb-2 ml-1">Additional Notes <span class="text-white/30">(optional)</span></label>
+                        <textarea name="notes" rows="3" placeholder="Any special requests or preferences..." class="w-full bg-white/5 border border-white/10 rounded-2xl px-4 py-3 text-sm text-white font-body placeholder:text-white/30 focus:outline-none focus:border-white/30 transition-colors resize-none"></textarea>
+                    </div>
+                    <button type="submit" class="w-full liquid-glass-strong rounded-full py-3.5 text-sm font-semibold text-white flex items-center justify-center gap-2.5 hover:bg-white/10 transition-colors mt-2 cursor-pointer">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+                        Confirm via WhatsApp
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7"/><path d="M7 7h10v10"/></svg>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══ CONTACT SECTION ═══ -->
+    <section id="contact" class="relative py-24 px-6 md:px-16 lg:px-20 bg-black">
+        <div class="max-w-6xl mx-auto">
+            <p class="scroll-anim text-sm font-body text-white/80 mb-4 anim-hidden">// Contact</p>
+            <h2 class="scroll-anim font-heading italic text-white text-5xl md:text-6xl lg:text-[4.5rem] leading-[0.9] tracking-[-3px] mb-14 anim-hidden" style="animation-delay:0.1s">Find us</h2>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="scroll-anim liquid-glass rounded-[1.5rem] p-8 h-full flex flex-col justify-between min-h-[420px] anim-hidden" style="animation-delay:0.15s">
+                    <div class="space-y-8">
+                        <div class="flex items-start gap-4">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 mt-0.5"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                            <div>
+                                <div class="text-white text-sm font-medium font-body mb-1">Location</div>
+                                <div class="text-white/70 text-sm font-body font-light leading-relaxed">DHA, Lahore, Pakistan</div>
+                                <a href="https://www.google.com/maps/place/The+Barber+Company+%7C+TBC/@31.4405346,74.2741649,17z" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-xs text-white/50 hover:text-white/80 transition-colors mt-1 font-body no-underline">
+                                    Open in Google Maps <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7"/><path d="M7 7h10v10"/></svg>
+                                </a>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-4">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 mt-0.5"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                            <div>
+                                <div class="text-white text-sm font-medium font-body mb-1">Phone / WhatsApp</div>
+                                <a href="https://wa.me/923001234567" target="_blank" rel="noopener noreferrer" class="text-white/70 hover:text-white text-sm font-body font-light transition-colors no-underline">+92 300 1234567</a>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-4">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 mt-0.5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                            <div>
+                                <div class="text-white text-sm font-medium font-body mb-1">Working Hours</div>
+                                <div class="text-white/70 text-sm font-body font-light leading-relaxed">
+                                    Mon – Thu: 10:00 AM – 9:00 PM<br>
+                                    Fri: 2:00 PM – 9:00 PM<br>
+                                    Sat – Sun: 10:00 AM – 10:00 PM
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-3 mt-10">
+                        <a href="#" class="w-10 h-10 liquid-glass rounded-full flex items-center justify-center text-white/80 hover:text-white transition-colors no-underline">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+                        </a>
+                        <a href="#" class="w-10 h-10 liquid-glass rounded-full flex items-center justify-center text-white/80 hover:text-white transition-colors no-underline">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+                        </a>
+                        <a href="https://wa.me/923001234567" target="_blank" rel="noopener noreferrer" class="w-10 h-10 liquid-glass rounded-full flex items-center justify-center text-white/80 hover:text-white transition-colors no-underline">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+                        </a>
+                    </div>
+                </div>
+                <div class="scroll-anim liquid-glass rounded-[1.5rem] overflow-hidden h-full min-h-[420px] anim-hidden" style="animation-delay:0.25s">
+                    <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3402.5!2d74.2741649!3d31.4405346!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x391901773d05c817%3A0x3c4338e3ff3f4fca!2sThe%20Barber%20Company%20%7C%20TBC!5e0!3m2!1sen!2s!4v1"
+                        width="100%" height="100%" style="border:0;min-height:420px;filter:invert(0.9) hue-rotate(180deg) brightness(0.8) contrast(1.2);" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══ FOOTER ═══ -->
+    <footer class="bg-black border-t border-white/5 py-12 px-6 md:px-16 lg:px-20">
+        <div class="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 liquid-glass rounded-full flex items-center justify-center font-heading italic text-white text-lg">t</div>
+                <div>
+                    <div class="font-heading italic text-white text-lg">The Barber Company</div>
+                    <div class="text-xs text-white/40 font-body font-light">Premium Grooming · Lahore</div>
+                </div>
+            </div>
+            <div class="flex items-center gap-6 text-xs text-white/40 font-body">
+                <a href="#hero" class="hover:text-white/70 transition-colors no-underline">Home</a>
+                <a href="#services" class="hover:text-white/70 transition-colors no-underline">Services</a>
+                <a href="#reviews" class="hover:text-white/70 transition-colors no-underline">Reviews</a>
+                <a href="#booking" class="hover:text-white/70 transition-colors no-underline">Book</a>
+                <a href="#contact" class="hover:text-white/70 transition-colors no-underline">Contact</a>
+            </div>
+            <div class="text-xs text-white/30 font-body font-light">Crafted with ♦ in Lahore</div>
+        </div>
+    </footer>
+
+    <!-- ═══ WHATSAPP FLOAT ═══ -->
+    <a id="waFloat" href="https://wa.me/923001234567?text=Hi%20TBC!%20I%20would%20like%20to%20book%20an%20appointment." target="_blank" rel="noopener noreferrer"
+        class="fixed bottom-6 right-6 z-50 w-14 h-14 bg-[#25D366] rounded-full flex items-center justify-center wa-pulse hover:scale-110 transition-transform duration-200 shadow-lg no-underline" style="box-shadow: 0 4px 20px rgba(37,211,102,0.3)">
+        <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+        <div id="waTooltip" class="wa-tooltip absolute right-16 top-1/2 -translate-y-1/2 bg-white text-black px-4 py-2 rounded-2xl text-xs font-medium font-body whitespace-nowrap shadow-lg">
+            Chat with us on WhatsApp!
+            <div class="absolute right-[-6px] top-1/2 -translate-y-1/2 w-3 h-3 bg-white rotate-45"></div>
+        </div>
+    </a>
+
+    <!-- ═══ JAVASCRIPT ═══ -->
+    <script>
+    (function() {
+        // ─── Fade Video (rAF crossfade) ───
+        function setupFadingVideo(videoEl) {
+            if (!videoEl) return;
+            var FADE_MS = 500;
+            var FADE_OUT_LEAD = 0.55;
+            var rafId = null;
+            var fadingOut = false;
+
+            function fadeTo(target, duration) {
+                if (rafId) cancelAnimationFrame(rafId);
+                var startOpacity = parseFloat(videoEl.style.opacity) || 0;
+                var startTime = performance.now();
+                function step(now) {
+                    var elapsed = now - startTime;
+                    var progress = Math.min(elapsed / duration, 1);
+                    videoEl.style.opacity = startOpacity + (target - startOpacity) * progress;
+                    if (progress < 1) rafId = requestAnimationFrame(step);
+                }
+                rafId = requestAnimationFrame(step);
+            }
+
+            function onLoadedData() {
+                videoEl.style.opacity = 0;
+                videoEl.play().catch(function(){});
+                fadeTo(1, FADE_MS);
+            }
+            function onTimeUpdate() {
+                if (!fadingOut && videoEl.duration && (videoEl.duration - videoEl.currentTime) <= FADE_OUT_LEAD && (videoEl.duration - videoEl.currentTime) > 0) {
+                    fadingOut = true;
+                    fadeTo(0, FADE_MS);
+                }
+            }
+            function onEnded() {
+                videoEl.style.opacity = 0;
+                setTimeout(function() {
+                    videoEl.currentTime = 0;
+                    videoEl.play().catch(function(){});
+                    fadingOut = false;
+                    fadeTo(1, FADE_MS);
+                }, 100);
+            }
+
+            videoEl.addEventListener('loadeddata', onLoadedData);
+            videoEl.addEventListener('timeupdate', onTimeUpdate);
+            videoEl.addEventListener('ended', onEnded);
+            if (videoEl.readyState >= 2) onLoadedData();
+        }
+
+        setupFadingVideo(document.getElementById('heroVideo'));
+        setupFadingVideo(document.getElementById('servicesVideo'));
+
+        // ─── Blur Text ───
+        var headline = document.getElementById('heroHeadline');
+        if (headline) {
+            var words = 'Craft Your Style Beyond The Ordinary'.split(' ');
+            words.forEach(function(word, i) {
+                var span = document.createElement('span');
+                span.className = 'blur-word';
+                span.textContent = word;
+                span.style.animationDelay = (0.5 + i * 0.1) + 's';
+                span.style.marginRight = '0.28em';
+                headline.appendChild(span);
+            });
+        }
+
+        // ─── Navbar scroll effect ───
+        var navbar = document.getElementById('navbar');
+        window.addEventListener('scroll', function() {
+            if (window.scrollY > 60) {
+                navbar.style.background = 'rgba(0,0,0,0.4)';
+                navbar.style.backdropFilter = 'blur(20px)';
+                navbar.style.webkitBackdropFilter = 'blur(20px)';
+            } else {
+                navbar.style.background = '';
+                navbar.style.backdropFilter = '';
+                navbar.style.webkitBackdropFilter = '';
+            }
+        });
+
+        // ─── Mobile Menu ───
+        var mobileMenu = document.getElementById('mobileMenu');
+        document.getElementById('menuBtn').addEventListener('click', function() {
+            mobileMenu.classList.add('open');
+        });
+        document.getElementById('menuClose').addEventListener('click', function() {
+            mobileMenu.classList.remove('open');
+        });
+        document.querySelectorAll('.mm-link').forEach(function(link) {
+            link.addEventListener('click', function() {
+                mobileMenu.classList.remove('open');
+            });
+        });
+
+        // ─── Scroll Animations (IntersectionObserver) ───
+        var scrollEls = document.querySelectorAll('.scroll-anim');
+        var heroEls = document.querySelectorAll('.hero-anim');
+
+        var observer = new IntersectionObserver(function(entries) {
+            entries.forEach(function(entry) {
+                if (entry.isIntersecting) {
+                    var delay = entry.target.style.animationDelay || '0s';
+                    var delayMs = parseFloat(delay) * 1000;
+                    setTimeout(function() {
+                        entry.target.classList.remove('anim-hidden');
+                        entry.target.classList.add('anim-fade');
+                    }, delayMs);
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.1 });
+
+        scrollEls.forEach(function(el) { observer.observe(el); });
+
+        // Hero animations trigger immediately
+        heroEls.forEach(function(el) {
+            var delay = el.style.animationDelay || '0s';
+            var delayMs = parseFloat(delay) * 1000;
+            setTimeout(function() {
+                el.classList.remove('anim-hidden');
+                el.classList.add('anim-fade');
+            }, delayMs);
+        });
+
+        // Navbar anim
+        setTimeout(function() {
+            navbar.classList.remove('anim-hidden');
+            navbar.classList.add('anim-fade');
+        }, 100);
+
+        // ─── Booking Form ───
+        var WA_NUMBER = '923001234567'; // ← Replace with TBC's real number
+        var bookingForm = document.getElementById('bookingForm');
+        var bookingSuccess = document.getElementById('bookingSuccess');
+
+        bookingForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            var fd = new FormData(bookingForm);
+            var msg = "Hi TBC! I'd like to book an appointment.\n\n" +
+                "Name: " + fd.get('name') + "\n" +
+                "Phone: " + fd.get('phone') + "\n" +
+                "Service: " + fd.get('service') + "\n" +
+                "Date: " + fd.get('date') + "\n" +
+                "Time: " + fd.get('time') + "\n" +
+                "Notes: " + (fd.get('notes') || 'None');
+            window.open('https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent(msg), '_blank');
+            bookingForm.classList.add('hide');
+            bookingSuccess.classList.add('show');
+            setTimeout(function() {
+                bookingForm.classList.remove('hide');
+                bookingSuccess.classList.remove('show');
+                bookingForm.reset();
+            }, 4000);
+        });
+
+        // ─── WhatsApp Tooltip auto-hide ───
+        var waTooltip = document.getElementById('waTooltip');
+        setTimeout(function() {
+            waTooltip.classList.add('hide');
+        }, 5000);
+
+    })();
+    </script>
+</body>
+</html>
